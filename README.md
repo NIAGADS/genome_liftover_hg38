@@ -124,7 +124,7 @@ bash liftover_hg19.sh path/to/dataset/nosuffix dataset_name
 ```
 Example:
 ```bash
-bash liftover_hg19.sh /s3buckets/ADGCdatasets/ADGC_NHW/ACT3/CleanedGenotypes/ACT3.clean.nhw ACT3
+bash liftover_hg19.sh .../ADGC_NHW/ACT3/CleanedGenotypes/ACT3.clean.nhw ACT3
 ```
 
 If your dataset consists of:

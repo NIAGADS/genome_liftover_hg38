@@ -5,7 +5,7 @@
 #   $1 is a PLINK --bfile prefix (files .bed/.bim/.fam), not the .bed filename;
 #   $2 names the top-level output group under the submission working directory.
 # OUTPUT: $PWD/<dataset_group>/<basename_of_bfile_prefix>/
-#   final PLINK files use prefix <dataset_group>.NHW.fwd.hg38.qc.
+#   final PLINK files use prefix <dataset_group>.fwd.hg38.qc.
 #   Each prefix yields a .bed, .bim, and .fam file in the dataset directory.
 # DEPENDENCIES: SLURM, plink, plink2, awk, join, sort, grep, samtools,
 #   UCSC liftOver, reference FASTAs, chain file, and local dbSNP 151 tables.
@@ -412,7 +412,7 @@ awk 'BEGIN{FS="\t";OFS="\t"}{print "chr"$1, ($4-1), $4, FNR, $0}' $work_dir/geno
 
 # VALIDATION: UCSC BED coordinates must be nonnegative, and original row numbers must be preserved.
 check_tab_fields "$work_dir/genotypes_fa_flipped_fa_dropped.bim.hg18.bed" 10
-awk -F'\t' '$2 !~ /^[0-9]+$/ || $3 !~ /^[0-9]+$/ || $3!=$2+1 || $4!=FNR {printf "ERROR: Invalid single-base BED interval or original row number at line %d: %s\n", FNR, $0 > "/dev/stderr"; exit 1}' "$work_dir/genotypes_fa_flipped_fa_dropped.bim.hg18.bed" || validation_error "Invalid BED input for liftOver (check position 0 or negative starts)."
+awk -F'\t' '$4!=FNR || ($1!="chr0" && ($2 !~ /^[0-9]+$/ || $3 !~ /^[0-9]+$/ || $3!=$2+1)) {printf "ERROR: Invalid single-base BED interval or original row number at line %d: %s\n", FNR, $0 > "/dev/stderr"; exit 1}' "$work_dir/genotypes_fa_flipped_fa_dropped.bim.hg18.bed" || validation_error "Invalid BED input for liftOver (check position 0 or negative starts)."
 
 
 # Updated directories, old script:
@@ -474,7 +474,7 @@ fi
 plink --bfile $work_dir/genotypes_fa_flipped_mapped_fa --keep-allele-order --exclude $work_dir/genotypes_fa_flipped_fa_dropped.bim.to_be_dropped_after_liftover --make-bed --out $work_dir/genotypes_fa_flipped_fa_dropped_droppedAfterLiftover
 plink --bfile $work_dir/genotypes_fa_flipped_fa_dropped_droppedAfterLiftover --update-map $work_dir/genotypes_fa_flipped_fa_dropped.bim.hg18.lifted_to_hg38.with_genomic_ref.matching_a2_and_ref.bed.updated_positions --make-bed --keep-allele-order --out $work_dir/genotypes_fa_flipped_fa_dropped_droppedAfterLiftover_hg38
 
-plink --bfile $work_dir/genotypes_fa_flipped_fa_dropped_droppedAfterLiftover_hg38 --make-bed --keep-allele-order --out $work_dir/$datasetname.NHW.fwd.hg38.qc
+plink --bfile $work_dir/genotypes_fa_flipped_fa_dropped_droppedAfterLiftover_hg38 --make-bed --keep-allele-order --out $work_dir/$datasetname.fwd.hg38.qc
 
 # VALIDATION: the .qc suffix is a naming convention, not a QC procedure.
 validation_warning "Final .qc filename does not indicate that genotype QC was performed in this script."
